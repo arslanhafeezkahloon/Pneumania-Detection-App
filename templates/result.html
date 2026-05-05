@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result — Pneumonia Detection AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="bg-particles">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+
+    <header class="header">
+        <div class="header__inner">
+            <div class="header__logo">
+                <div class="pulse-ring"></div>
+                <span class="header__icon">🫁</span>
+            </div>
+            <div>
+                <h1 class="header__title">Pneumonia Detection AI</h1>
+                <p class="header__sub">Analysis complete</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+
+        <!-- RESULT GRID -->
+        <div class="result-grid">
+
+            <!-- LEFT: X-Ray -->
+            <div class="card animate-up" style="animation-delay:0.05s">
+                <div class="card__header">
+                    <h2>Uploaded X-Ray</h2>
+                    <p class="card__sub">{{ filename }}</p>
+                </div>
+                <div class="xray-preview">
+                    <div class="xray-preview__frame">
+                        <img src="{{ image_url }}" alt="Chest X-ray" class="xray-preview__img">
+                        <div class="xray-preview__scan-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Result -->
+            <div class="card result-card animate-up
+                {% if result.label == 'PNEUMONIA' %}result-card--pneumonia{% else %}result-card--normal{% endif %}"
+                 style="animation-delay:0.15s">
+
+                <div class="card__header">
+                    <h2>AI Diagnosis</h2>
+                </div>
+
+                <!-- Big label -->
+                <div class="diagnosis animate-pop">
+                    {% if result.label == 'PNEUMONIA' %}
+                        <div class="diagnosis__icon diagnosis__icon--red">🔴</div>
+                        <div class="diagnosis__text diagnosis__text--red">PNEUMONIA</div>
+                    {% else %}
+                        <div class="diagnosis__icon diagnosis__icon--green">🟢</div>
+                        <div class="diagnosis__text diagnosis__text--green">NORMAL</div>
+                    {% endif %}
+                </div>
+
+                <!-- Confidence -->
+                <div class="confidence-wrap">
+                    <div class="confidence-label">
+                        Confidence: <strong>{{ result.confidence }}%</strong>
+                    </div>
+                    <div class="confidence-track">
+                        <div class="confidence-fill
+                            {% if result.label == 'PNEUMONIA' %}confidence-fill--red{% else %}confidence-fill--green{% endif %}"
+                             style="width: 0%;"
+                             data-width="{{ (result.probability * 100)|round(1) }}">
+                        </div>
+                    </div>
+                    <div class="confidence-ends">
+                        <span>NORMAL</span>
+                        <span>PNEUMONIA</span>
+                    </div>
+                    <p class="confidence-prob">P(PNEUMONIA) = {{ result.probability }}</p>
+                </div>
+
+                <!-- Verdict -->
+                <p class="verdict">{{ result.verdict }}</p>
+
+                {% if result.label == 'PNEUMONIA' %}
+                    <div class="warning-box">
+                        ⚠️ Please consult a qualified medical professional for a proper diagnosis.
+                    </div>
+                {% endif %}
+
+                <!-- Details -->
+                <details class="details-block">
+                    <summary>Show preprocessing details</summary>
+                    <table class="details-table">
+                        <tr><td>Original size</td><td>{{ steps_info.original_size }}</td></tr>
+                        <tr><td>Colour mode</td>
+                            <td>{{ steps_info.original_mode }}
+                                {% if steps_info.original_mode != 'RGB' %} → converted to RGB{% endif %}
+                            </td>
+                        </tr>
+                        <tr><td>Resized to</td><td>{{ steps_info.resized_to }}</td></tr>
+                        <tr><td>Pixels before normalize</td><td>{{ steps_info.pixel_before }}</td></tr>
+                        <tr><td>Pixels after normalize</td><td>{{ steps_info.pixel_after }}</td></tr>
+                        <tr><td>Array shape</td><td>{{ steps_info.final_shape }}</td></tr>
+                        <tr><td>Raw probability</td><td>{{ result.probability }}</td></tr>
+                        <tr><td>Threshold</td><td>0.5 (above = PNEUMONIA)</td></tr>
+                    </table>
+                </details>
+
+            </div>
+        </div>
+
+        <div class="center-wrap animate-up" style="animation-delay:0.25s">
+            <!-- "See How It Works" button — opens breakdown with real image data -->
+            <a href="/process-breakdown?stage=upload&file={{ filename }}&prob={{ result.probability }}&label={{ result.label }}&conf={{ result.confidence }}"
+               class="btn btn--breakdown btn--lg">
+                🔬 See How It Works on This Image
+            </a>
+            <a href="/" class="btn btn--ghost btn--lg" style="margin-top:0.5rem;">← Analyse another X-ray</a>
+        </div>
+
+        <p class="disclaimer">⚠️ For educational use only — not a substitute for professional medical diagnosis.</p>
+
+    </main>
+
+    <script>
+        // Animate confidence bar on load
+        window.addEventListener('load', function() {
+            const fill = document.querySelector('.confidence-fill');
+            if (fill) {
+                const target = fill.getAttribute('data-width');
+                setTimeout(() => { fill.style.width = target + '%'; }, 300);
+            }
+        });
+    </script>
+</body>
+</html>

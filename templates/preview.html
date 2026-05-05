@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm — Pneumonia Detection AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="bg-particles">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+
+    <header class="header">
+        <div class="header__inner">
+            <div class="header__logo">
+                <div class="pulse-ring"></div>
+                <span class="header__icon">🫁</span>
+            </div>
+            <div>
+                <h1 class="header__title">Pneumonia Detection AI</h1>
+                <p class="header__sub">Confirm your image before analysis</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+
+        {% if model_loaded %}
+            <div class="badge badge--ok animate-fade">
+                <span class="badge__dot badge__dot--green"></span>
+                Model loaded and ready
+            </div>
+        {% else %}
+            <div class="badge badge--err animate-fade">
+                <span class="badge__dot badge__dot--red"></span>
+                Model not loaded
+            </div>
+        {% endif %}
+
+        <div class="card animate-up">
+            <div class="card__header">
+                <h2>Review Your X-Ray</h2>
+                <p class="card__sub">Make sure this is the correct image before running the AI</p>
+            </div>
+
+            <div class="xray-preview animate-fade">
+                <div class="xray-preview__frame">
+                    <img src="{{ image_url }}" alt="Uploaded X-ray" class="xray-preview__img">
+                    <div class="xray-preview__scan-line"></div>
+                </div>
+                <p class="xray-preview__name">📄 {{ filename }}</p>
+            </div>
+
+            <div class="action-row">
+                <form action="/predict/{{ filename }}" method="POST" id="analyseForm">
+                    <button type="submit" class="btn btn--primary" id="analyseBtn"
+                            {% if not model_loaded %}disabled{% endif %}>
+                        <span class="btn__icon">🔬</span>
+                        <span class="btn__text">Run AI Analysis</span>
+                        <span class="btn__loader" style="display:none;">
+                            <span class="spinner"></span> Analysing…
+                        </span>
+                    </button>
+                </form>
+                <a href="/" class="btn btn--ghost">↩ Upload different image</a>
+            </div>
+
+            {% if not model_loaded %}
+                <div class="alert" style="margin-top:1rem;">
+                    ⚠️ Model not loaded. Place <code>pneumonia_model.h5</code> one folder above flask_app and restart.
+                </div>
+            {% endif %}
+        </div>
+
+        <p class="disclaimer">⚠️ For educational use only — not a substitute for professional medical diagnosis.</p>
+    </main>
+
+    <script>
+        const form = document.getElementById('analyseForm');
+        const btn  = document.getElementById('analyseBtn');
+        if (form && btn) {
+            form.addEventListener('submit', function() {
+                btn.querySelector('.btn__text').style.display = 'none';
+                btn.querySelector('.btn__icon').style.display = 'none';
+                btn.querySelector('.btn__loader').style.display = 'inline-flex';
+                btn.disabled = true;
+            });
+        }
+    </script>
+</body>
+</html>
